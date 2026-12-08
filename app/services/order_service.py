@@ -73,8 +73,8 @@ class OrderService(OrderManagerService):
                     subject = f"Payment Receipt & Order Confirmation - {order.id}"
                 except Exception as e:
                     print(f"[Receipts] Could not create receipt for {order.id}: {e}")
-            self.email_service.send_html_email(order.email, subject, html_body, attachments=attachments)
-            print(f"Order confirmation email sent to {order.email}" + (" with receipt" if attachments else ""))
+            ok = self.email_service.send_html_email(order.email, subject, html_body, attachments=attachments)  # pedni-email-safety
+            print(("Order confirmation email sent to " if ok else "Order confirmation email NOT sent yet (will retry) to ") + f"{order.email}" + (" with receipt" if attachments else ""))
         except Exception as e:
             print(f"Failed to send order confirmation email: {str(e)}")
     
@@ -103,8 +103,8 @@ class OrderService(OrderManagerService):
             )
             
             subject = f"Order Status Update - {order.id}"
-            self.email_service.send_html_email(order.email, subject, html_body)
-            print(f"Order status email sent to {order.email}")
+            ok = self.email_service.send_html_email(order.email, subject, html_body)
+            print(("Order status email sent to " if ok else "Order status email NOT sent yet (will retry) to ") + f"{order.email}")
         except Exception as e:
             print(f"Failed to send order status email: {str(e)}")
 
@@ -141,8 +141,8 @@ class OrderService(OrderManagerService):
             
             admin_email = os.getenv("ADMIN_EMAIL", self.email_service.from_email)
             subject = f"New Order Received - {order.id}"
-            self.email_service.send_html_email(admin_email, subject, html_body)
-            print(f"Admin order notification email sent to {admin_email}")
+            ok = self.email_service.send_html_email(admin_email, subject, html_body)
+            print(("Admin order notification email sent to " if ok else "Admin order notification email NOT sent yet (will retry) to ") + f"{admin_email}")
         except Exception as e:
             print(f"Failed to send admin order notification email: {str(e)}")
 
@@ -390,7 +390,6 @@ class OrderService(OrderManagerService):
                     status=status,
                     message=f"Your order status has been updated."
                 )
-                print(f"Status update email sent to {order.email} successfully.")
             except Exception as e:
                 print(f"Status update email failed: {str(e)}")
 
