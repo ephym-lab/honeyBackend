@@ -181,7 +181,8 @@ def check_payment(db, order_id: str) -> dict:
     return {
         "result": "marked_paid",
         "message": f"Payment confirmed by Paystack (M-Pesa code {receipt}). The order is now marked Paid."
-                   f"{reopened} The customer has been sent her confirmation email with the receipt.",
+                   f"{reopened} Her confirmation email with the receipt is being sent - if it fails, it is "
+                   "retried automatically and the bell tells you.",  # pedni-email-safety
         "receipt": receipt,
     }
 
@@ -228,7 +229,8 @@ def resend_confirmation(db, order_id: str, new_email: str | None = None) -> dict
     if not sent:
         raise HTTPException(
             status_code=502,
-            detail="The email could not be sent (check the email settings and the backend log).",
+            detail="The email could not be sent right now. It will be retried automatically for the next "
+                   "30 minutes, and the bell will tell you if it still fails.",
         )
     receipt_note = " with the PDF receipt" if attachments else ""
     return {
